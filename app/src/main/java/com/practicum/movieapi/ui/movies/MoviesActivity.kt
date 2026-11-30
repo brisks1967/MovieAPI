@@ -20,6 +20,7 @@ import com.practicum.movieapi.Creator
 import com.practicum.movieapi.MoviesApplication
 import com.practicum.movieapi.ui.poster.PosterActivity
 import com.practicum.movieapi.R
+import com.practicum.movieapi.databinding.ActivityMoviesBinding
 import com.practicum.movieapi.domain.Movie
 
 import com.practicum.movieapi.presentation.movies.MoviesState
@@ -40,11 +41,7 @@ class MoviesActivity : AppCompatActivity(){
             startActivity(intent)
         }
     }
-
-    private lateinit var queryInput: EditText
-    private lateinit var placeholderMessage: TextView
-    private lateinit var movies: RecyclerView
-    private lateinit var progressBar: ProgressBar
+    private lateinit var binding: ActivityMoviesBinding
     private var textWatcher: TextWatcher? = null
     private var isClickAllowed = true
 
@@ -52,28 +49,12 @@ class MoviesActivity : AppCompatActivity(){
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_movies)
-
-        // Кусочек кода, который был в Presenter
-        placeholderMessage = findViewById(R.id.placeholderMessage)
-        queryInput = findViewById(R.id.queryInput)
-        movies = findViewById(R.id.movies)
-        progressBar = findViewById(R.id.progressBar)
-
-        movies.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
-        movies.adapter = adapter
-
-   /*moviesSearchPresenter = (this.application as? MoviesApplication)?.moviesSearchPresenter
+        binding = ActivityMoviesBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
 
-        if (moviesSearchPresenter == null) {
-            moviesSearchPresenter = Creator.provideMoviesSearchPresenter(
-                context = this )
-            (this.application as? MoviesApplication)?.moviesSearchPresenter = moviesSearchPresenter
-        }
-
-        moviesSearchPresenter?.attachView(this)
-*/
+        binding.movies.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+        binding.movies.adapter = adapter
 
         viewModel = ViewModelProvider(this, MoviesViewModel.getFactory())
             .get(MoviesViewModel::class.java)
@@ -97,37 +78,12 @@ class MoviesActivity : AppCompatActivity(){
                 )
             }
         }
-        textWatcher?.let { queryInput.addTextChangedListener(it) }
-
-
-            /*
-        queryInput.addTextChangedListener(
-           object : TextWatcher {
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {
-                }
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    moviesSearchPresenter?.searchDebounce(
-                        changedText = s?.toString() ?: ""
-                    )
-                }
-
-                override fun afterTextChanged(s: Editable?) {}
-            }
-        )
-*/
-
-
+        textWatcher?.let { binding.queryInput.addTextChangedListener(it) }
     }
 
 override fun onDestroy() {
     super.onDestroy()
-    textWatcher?.let { queryInput.removeTextChangedListener(it) }
+    textWatcher?.let { binding.queryInput.removeTextChangedListener(it) }
 }
 
     private fun clickDebounce() : Boolean {
@@ -139,45 +95,18 @@ override fun onDestroy() {
         return current
     }
 
-/*
-    override fun onPause() {
-        super.onPause()
-        moviesSearchPresenter?.detachView()
-    }
-
-    override fun onStop() {
-        super.onStop()
-        moviesSearchPresenter?.detachView()
-    }
-
-    override fun onStart() {
-        super.onStart()
-        moviesSearchPresenter?.attachView(this)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        moviesSearchPresenter?.attachView(this)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        moviesSearchPresenter?.detachView()
-    }
-*/
-
 // Добавляем методы для изменения видимости UI-элементов
 
     fun showLoading() {
-        movies.visibility = View.GONE
-        placeholderMessage.visibility = View.GONE
-        progressBar.visibility = View.VISIBLE
+        binding.movies.visibility = View.GONE
+        binding.placeholderMessage.visibility = View.GONE
+        binding.progressBar.visibility = View.VISIBLE
     }
 
     fun showContent(moviesList: List<Movie>) {
-        movies.visibility = View.VISIBLE
-        placeholderMessage.visibility = View.GONE
-        progressBar.visibility = View.GONE
+        binding.movies.visibility = View.VISIBLE
+        binding.placeholderMessage.visibility = View.GONE
+        binding.progressBar.visibility = View.GONE
 
         adapter.movies.clear()
         adapter.movies.addAll(moviesList)
@@ -185,11 +114,11 @@ override fun onDestroy() {
     }
 
     fun showError(errorMessage: String) {
-        movies.visibility = View.GONE
-        placeholderMessage.visibility = View.VISIBLE
-        progressBar.visibility = View.GONE
+        binding.movies.visibility = View.GONE
+        binding.placeholderMessage.visibility = View.VISIBLE
+        binding.progressBar.visibility = View.GONE
 
-        placeholderMessage.text = errorMessage
+        binding.placeholderMessage.text = errorMessage
     }
 
     fun showEmpty(emptyMessage: String) {

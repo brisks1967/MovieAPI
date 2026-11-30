@@ -2,32 +2,28 @@ package com.practicum.movieapi.ui.movies
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.practicum.movieapi.R
+import com.practicum.movieapi.databinding.ListItemMovieBinding
 import com.practicum.movieapi.domain.Movie
 
-class MovieViewHolder (parent: ViewGroup) :
-    RecyclerView.ViewHolder(
-        LayoutInflater.from(parent.context)
-        .inflate(R.layout.list_item_movie, parent, false)) {
+class MovieViewHolder(private val binding: ListItemMovieBinding) :
+    RecyclerView.ViewHolder(binding.root) {
 
-    var cover: ImageView = itemView.findViewById(R.id.cover)
-    var title: TextView = itemView.findViewById(R.id.title)
-    var description: TextView = itemView.findViewById(R.id.description)
-
-    fun bind(movie: Movie, onClick: (Movie) -> Unit) {
-        Glide.with(itemView)
+    fun bind(movie: Movie) {
+        Glide.with(binding.root)
             .load(movie.image)
-            .into(cover)
+            .into(binding.cover)
 
-        title.text = movie.title
-        description.text = movie.description
+        binding.title.text = movie.title
+        binding.description.text = movie.description
+    }
 
-        itemView.setOnClickListener {
-            onClick(movie)  // вызов callback при клике
+    companion object {
+        fun from(parent: ViewGroup): MovieViewHolder {
+            val inflater = LayoutInflater.from(parent.context)
+            val binding = ListItemMovieBinding.inflate(inflater, parent, false)
+            return MovieViewHolder(binding)
         }
     }
 }

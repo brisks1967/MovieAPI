@@ -10,12 +10,15 @@ class MoviesAdapter (
 
     var movies = ArrayList<Movie>()
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MovieViewHolder =
-        MovieViewHolder(parent)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MovieViewHolder {
+        return MovieViewHolder.from(parent) // Используем фабричный метод из companion object
+    }
 
     override fun onBindViewHolder(holder: MovieViewHolder, position: Int) {
-        holder.bind(movies.get(position)) {
-            onMovieClick(it)  // вызов callback при клике
+        val movie = movies[position]
+        holder.bind(movie)
+        holder.itemView.setOnClickListener { // Настраиваем клик через itemView
+            onMovieClick(movie)
         }
     }
 
