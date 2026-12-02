@@ -57,5 +57,10 @@ dependencies {
     implementation(libs.converter.gson)
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.material.v180)
+    implementation (libs.androidx.viewpager2)
+
+    implementation(libs.koin.android)
+
 
 }

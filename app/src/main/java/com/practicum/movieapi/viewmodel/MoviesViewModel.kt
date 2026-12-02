@@ -11,7 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.practicum.movieapi.Creator
-import com.practicum.movieapi.MoviesApplication
+import com.practicum.movieapi.app.MoviesApplication
 import com.practicum.movieapi.domain.Movie
 import com.practicum.movieapi.domain.MoviesInteractor
 import com.practicum.movieapi.presentation.movies.MoviesState

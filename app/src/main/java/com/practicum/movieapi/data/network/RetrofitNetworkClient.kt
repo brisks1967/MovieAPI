@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import com.practicum.movieapi.data.NetworkClient
+import com.practicum.movieapi.data.network.MovieDetailsRequest
 import com.practicum.movieapi.data.dto.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -24,11 +25,15 @@ class RetrofitNetworkClient (private val context: Context) : NetworkClient {
         if (isConnected() == false) {
             return Response().apply { resultCode = -1 }
         }
-        if (request !is MoviesSearchRequest) {
+        if ((request !is MoviesSearchRequest) && (request !is MovieDetailsRequest)) {
             return Response().apply { resultCode = 400 }
         }
 
-        val response = imdbService.searchMovies(request.expression).execute()
+        val response = if (request is MoviesSearchRequest) {
+            imdbService.searchMovies(request.expression).execute()
+        } else {
+            imdbService.getMovieDetails((request as MovieDetailsRequest).movieId).execute()
+        }
         val body = response.body()
         return if (body != null) {
             body.apply { resultCode = response.code() }

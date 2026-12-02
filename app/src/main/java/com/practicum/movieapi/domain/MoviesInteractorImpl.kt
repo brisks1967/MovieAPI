@@ -23,9 +23,11 @@ class MoviesInteractorImpl(
                         val data = resource.data as? List<Movie>
                         consumer.consume(data, null)
                     }
+
                     is Resource.Error<*> -> {  // ← исправлено
                         val errorMessage = resource.message ?: "Unknown error"
-                        consumer.consume(null, errorMessage)}
+                        consumer.consume(null, errorMessage)
+                    }
 
                 }
             } catch (e: IOException) {
@@ -35,6 +37,33 @@ class MoviesInteractorImpl(
             } catch (e: Exception) {
                 consumer.consume(null, "Unexpected error: ${e.message}")
             }
+        }
+    }
+
+
+    override fun getMoviesDetails(
+        movieId: String,
+        consumer: MoviesInteractor.MovieDetailsConsumer
+    ) {
+        coroutineScope.launch {
+
+            try {
+                when (val resource = repository.getMovieDetails(movieId)) {
+                    is Resource.Success -> {
+                        consumer.consume(resource.data, null)
+                    }
+
+                    is Resource.Error -> {
+                        consumer.consume(null, resource.message)
+                    }
+                }
+            } catch (e: IOException) {
+                consumer.consume(null, "Network error: ${e.message}")
+            } catch (e: CancellationException) {
+            } catch (e: Exception) {
+                consumer.consume(null, "Unexpected error: ${e.message}")
+            }
+
         }
     }
 }

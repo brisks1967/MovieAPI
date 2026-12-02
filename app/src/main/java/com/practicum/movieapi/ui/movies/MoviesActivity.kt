@@ -8,18 +8,11 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.widget.EditText
-import android.widget.ProgressBar
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.ViewModelProvider
+import org.koin.android.ext.android.inject
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.practicum.movieapi.Creator
-import com.practicum.movieapi.MoviesApplication
-import com.practicum.movieapi.ui.poster.PosterActivity
-import com.practicum.movieapi.R
+import com.practicum.movieapi.ui.poster.DetailsActivity
 import com.practicum.movieapi.databinding.ActivityMoviesBinding
 import com.practicum.movieapi.domain.Movie
 
@@ -33,14 +26,12 @@ class MoviesActivity : AppCompatActivity(){
         private const val CLICK_DEBOUNCE_DELAY = 1000L
 
     }
-    private var viewModel: MoviesViewModel? = null
-    private val adapter = MoviesAdapter { movie ->
-        if (clickDebounce()) {
-            val intent = Intent(this, PosterActivity::class.java)
-            intent.putExtra("poster", movie.image)
-            startActivity(intent)
-        }
-    }
+ //   private var viewModel: MoviesViewModel? = null
+
+    private val viewModel: MoviesViewModel by inject()
+
+    lateinit var adapter : MoviesAdapter
+
     private lateinit var binding: ActivityMoviesBinding
     private var textWatcher: TextWatcher? = null
     private var isClickAllowed = true
@@ -52,17 +43,25 @@ class MoviesActivity : AppCompatActivity(){
         binding = ActivityMoviesBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-
         binding.movies.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+
+         adapter = MoviesAdapter { movie ->
+            if (clickDebounce()) {
+                val intent = Intent(this, DetailsActivity::class.java)
+                intent.putExtra("poster", movie.image)
+                startActivity(intent)
+            }
+        }
+
         binding.movies.adapter = adapter
 
-        viewModel = ViewModelProvider(this, MoviesViewModel.getFactory())
-            .get(MoviesViewModel::class.java)
+  //      viewModel = ViewModelProvider(this, MoviesViewModel.getFactory())
+  //          .get(MoviesViewModel::class.java)
 
-        viewModel?.observeState()?.observe(this) {
+        viewModel.observeState().observe(this) {
             render(it)
         }
-        viewModel?.observeShowToast()?.observe(this) {message ->
+        viewModel.observeShowToast().observe(this) {message ->
             if (!message.isNullOrBlank()) {
                 showToast(this, message)
             } // this — контекст, it — текст из LiveData
@@ -73,7 +72,7 @@ class MoviesActivity : AppCompatActivity(){
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) { }
             override fun afterTextChanged(s: Editable?) { }
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                viewModel?.searchDebounce(
+                viewModel.searchDebounce(
                     changedText = s?.toString() ?: ""
                 )
             }
