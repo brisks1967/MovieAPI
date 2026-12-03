@@ -1,5 +1,5 @@
 [versions]
-agp = "9.1.1"
+agp = "9.5.3"
 coreKtx = "1.19.0"
 glide = "5.0.10"
 googleMaterial = "1.8.0"
@@ -16,6 +16,7 @@ constraintlayout = "2.2.2"
 materialVersion = "1.6.1"
 retrofit = "3.0.0"
 viewpager2 = "1.1.0"
+kotlin = "2.5.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -40,4 +41,6 @@ retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 
